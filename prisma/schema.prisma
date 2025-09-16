@@ -1,0 +1,197 @@
+// MemeScout Database Schema
+// Comprehensive memecoin discovery and portfolio tracking platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User management and authentication
+model User {
+  userId        String   @id @default(cuid())
+  farcasterId   String?  @unique
+  walletAddress String?  @unique
+  subscriptionTier String @default("free") // free, basic, premium
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  wallets       Wallet[]
+  portfolios    PortfolioEntry[]
+  watchlists    Watchlist[]
+  alerts        Alert[]
+
+  @@map("users")
+}
+
+// Wallet management (supports multiple wallets per user)
+model Wallet {
+  walletId String @id @default(cuid())
+  userId   String
+  address  String
+  network  String @default("solana") // solana, base
+  createdAt DateTime @default(now())
+
+  // Relations
+  user     User @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  portfolios PortfolioEntry[]
+
+  @@unique([userId, address])
+  @@map("wallets")
+}
+
+// Memecoin data and analytics
+model Memecoin {
+  memecoinId     String   @id @default(cuid())
+  contractAddress String  @unique
+  symbol         String
+  name           String
+  chain          String   @default("solana")
+  scanTimestamp  DateTime @default(now())
+  riskScore      Float    @default(50) // 0-100 scale
+  trendingScore  Float    @default(0)  // 0-100 scale
+  liquidity      Float    @default(0)
+  marketCap      Float    @default(0)
+  volume24h      Float    @default(0)
+  priceChange24h Float    @default(0)
+  holders        Int      @default(0)
+  logoUrl        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  portfolios     PortfolioEntry[]
+  watchlists     Watchlist[]
+  alerts         Alert[]
+  tradingHistory TradingHistory[]
+
+  @@map("memecoins")
+}
+
+// Portfolio tracking
+model PortfolioEntry {
+  entryId      String   @id @default(cuid())
+  userId       String
+  walletId     String
+  memecoinId   String
+  quantity     Float
+  buyPrice     Float
+  currentPrice Float    @default(0)
+  timestamp    DateTime @default(now())
+
+  // Relations
+  user     User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  wallet   Wallet   @relation(fields: [walletId], references: [walletId], onDelete: Cascade)
+  memecoin Memecoin @relation(fields: [memecoinId], references: [memecoinId], onDelete: Cascade)
+
+  @@unique([userId, walletId, memecoinId])
+  @@map("portfolio_entries")
+}
+
+// Watchlist functionality
+model Watchlist {
+  watchId    String   @id @default(cuid())
+  userId     String
+  memecoinId String
+  addedAt    DateTime @default(now())
+
+  // Relations
+  user     User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  memecoin Memecoin @relation(fields: [memecoinId], references: [memecoinId], onDelete: Cascade)
+
+  @@unique([userId, memecoinId])
+  @@map("watchlists")
+}
+
+// Alert system
+model Alert {
+  alertId    String   @id @default(cuid())
+  userId     String
+  memecoinId String
+  type       String   // price_up, price_down, volume_spike, risk_change
+  threshold  Float
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  // Relations
+  user     User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  memecoin Memecoin @relation(fields: [memecoinId], references: [memecoinId], onDelete: Cascade)
+
+  @@map("alerts")
+}
+
+// Trading history for analytics
+model TradingHistory {
+  historyId   String   @id @default(cuid())
+  memecoinId  String
+  timestamp   DateTime @default(now())
+  price       Float
+  volume      Float
+  transactionType String // buy, sell, transfer
+  transactionHash String?
+
+  // Relations
+  memecoin Memecoin @relation(fields: [memecoinId], references: [memecoinId], onDelete: Cascade)
+
+  @@map("trading_history")
+}
+
+// Trading strategies
+model TradingStrategy {
+  strategyId     String   @id @default(cuid())
+  name           String
+  description    String
+  performance    Float    @default(0) // percentage return
+  riskLevel      String   @default("medium") // low, medium, high
+  totalReturn    Float    @default(0)
+  winRate        Float    @default(0)
+  maxDrawdown    Float    @default(0)
+  backtestPeriod String?  // e.g., "30d", "90d", "1y"
+  isPublic       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  backtests BacktestResult[]
+
+  @@map("trading_strategies")
+}
+
+// Backtesting results
+model BacktestResult {
+  backtestId   String   @id @default(cuid())
+  strategyId   String
+  memecoinId   String?
+  startDate    DateTime
+  endDate      DateTime
+  totalReturn  Float
+  winRate      Float
+  maxDrawdown  Float
+  totalTrades  Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  // Relations
+  strategy TradingStrategy @relation(fields: [strategyId], references: [strategyId], onDelete: Cascade)
+
+  @@map("backtest_results")
+}
+
+// User sessions for authentication
+model UserSession {
+  sessionId String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  // Relations
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@map("user_sessions")
+}
+
+// Note: User model is defined above with all relations

@@ -1,21 +1,18 @@
 'use client';
 
-import { MiniKitProvider } from '@coinbase/minikit';
 import { OnchainKitProvider } from '@coinbase/onchainkit';
 import { base } from 'wagmi/chains';
+import { AuthProvider } from '../components/AuthProvider';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <MiniKitProvider
-      chain={base}
+    <OnchainKitProvider
       apiKey={process.env.NEXT_PUBLIC_ONCHAINKIT_API_KEY || ''}
+      chain={base}
     >
-      <OnchainKitProvider
-        apiKey={process.env.NEXT_PUBLIC_ONCHAINKIT_API_KEY || ''}
-        chain={base}
-      >
+      <AuthProvider>
         {children}
-      </OnchainKitProvider>
-    </MiniKitProvider>
+      </AuthProvider>
+    </OnchainKitProvider>
   );
 }
