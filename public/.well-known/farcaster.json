@@ -1,0 +1,30 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "frame": {
+    "version": "1",
+    "name": "MemeScout",
+    "subtitle": "Built with Zara",
+    "description": "MemeScout is a Base Mini App built with Zara.",
+    "iconUrl": "https://0co.to/images/zara-2.png",
+    "homeUrl": "https://c4ba819b9a474cdda5d9176ddafe59ee-2an3.vercel.app",
+    "splashImageUrl": "https://c4ba819b9a474cdda5d9176ddafe59ee-2an3.vercel.app/splash.png",
+    "splashBackgroundColor": "#000000",
+    "heroImageUrl": "https://c4ba819b9a474cdda5d9176ddafe59ee-2an3.vercel.app/image.png",
+    "tagline": "MemeScout",
+    "screenshotUrls": [
+      "https://c4ba819b9a474cdda5d9176ddafe59ee-2an3.vercel.app/screenshot.png",
+      "https://c4ba819b9a474cdda5d9176ddafe59ee-2an3.vercel.app/screenshot.png"
+    ],
+    "primaryCategory": "social",
+    "tags": [
+      "base",
+      "miniapp",
+      "onchainkit"
+    ],
+    "webhookUrl": "https://c4ba819b9a474cdda5d9176ddafe59ee-2an3.vercel.app/api/webhook"
+  }
+}
